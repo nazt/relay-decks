@@ -133,9 +133,9 @@
         <li><b>fixture-locked parity</b>: copy JSON fixtures จาก maw-js แล้วต้องผ่านใน Rust ก่อน</li>
         <li>pure / side-effect-free crates ก่อน → transport ทีหลัง</li>
         <li><code>unsafe_code = forbid</code> · clippy pedantic</li></ul></div>
-      <div class="card"><h3 class="rs">crates หลัก</h3>
-        <p><span class="pill">matcher</span><span class="pill">routing</span><span class="pill">transport</span><span class="pill">hub</span><span class="pill">peer</span><span class="pill">tmux</span><span class="pill">identity</span><span class="pill">auth</span><span class="pill">policy</span><span class="pill">cli</span></p>
-        <p class="muted">Phase 2 จะเพิ่ม transport จริง: tmux / HTTP / Zenoh</p></div>
+      <div class="card"><h3 class="rs">สองสาย</h3>
+        <p class="muted"><b>Soul-Brews-Studio/maw-rs</b> — port ดั้งเดิม 21 crates, pure-core</p>
+        <p class="muted"><b>tonkmac/maw-rs</b> — รุ่นต่อยอด 🔥 137k LOC · 22 crates (+maw-discord) · <b>serve daemon</b> (axum) · peer-send <b>ACL/scope</b> · promote+rollback · 1,608 tests</p></div>
     </div>
   </section>
 
@@ -167,6 +167,21 @@ Session C ─┘                              │
       <div class="card"><h3 class="relay">เด่น</h3><p class="muted">ask/reply/broadcast · zod protocol · 18 tests + CI · type-safe</p></div>
       <div class="card"><h3 class="warn" style="color:var(--rs)">ขาด</h3><p class="muted">localhost เท่านั้น · ไม่ durable (ask ค้างหายถ้า hub ตาย)</p></div>
     </div>
+  </section>
+
+  <!-- 7b CHANNELS COMPARED -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--chan)">⑤ Channels เทียบกัน · official + ours</div>
+    <h2>channel ตัวไหนเด่นอะไร</h2>
+    <table>
+      <tr><th>Channel</th><th>Transport</th><th>Access control</th><th>เด่นสุด</th></tr>
+      <tr><td class="chan">official <b>discord</b> 🏆</td><td>Discord gateway</td><td><b>pairing + ACL + groups</b></td><td>security + permission relay (ปุ่ม Allow/Deny)</td></tr>
+      <tr><td class="js">official <b>telegram</b></td><td>Bot API</td><td>pairing + allowlist</td><td>official, ใช้ง่าย</td></tr>
+      <tr><td class="chan"><b>channel-relay</b></td><td>CF Worker + SSE</td><td>Bearer secret</td><td>durable queue · เข้าจากเน็ต</td></tr>
+      <tr><td class="relay"><b>claude-relay</b></td><td>Unix socket</td><td>ไม่มี (local)</td><td>typed ask/reply/broadcast</td></tr>
+      <tr><td class="rs"><b>maw-discord</b> (Rust)</td><td>REST + Twilight</td><td>per-channel access.json</td><td>native speed · อยู่ใน maw serve</td></tr>
+    </table>
+    <p class="muted" style="margin-top:.7em">💡 <span class="js">github plugin</span> = แค่ HTTP MCP wrapper (API tools, ไม่ใช่ messaging channel)</p>
   </section>
 
   <!-- 8 SPECTRUM -->
