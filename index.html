@@ -40,12 +40,11 @@
     padding:30px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;
   }
   .row:hover{background:var(--surface)}
-  .row .n{font-family:var(--mono);font-size:34px;font-weight:600;color:var(--fg2);line-height:1}
-  .row:hover .n{color:var(--accent)}
-  .row .kind{font-family:var(--mono);font-size:13px;color:var(--fg2);margin:0 0 8px;letter-spacing:.04em}
+  .row .n{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--c);line-height:1}
+  .row .kind{font-family:var(--mono);font-size:13px;color:var(--c);margin:0 0 8px;letter-spacing:.04em;font-weight:600}
   .row h2{font-size:24px;line-height:1.25;margin:0 0 8px;font-weight:650;color:var(--fg)}
   .row p{font-size:17px;line-height:1.55;margin:0;color:var(--fg2);max-width:52ch}
-  .row .go{font-family:var(--mono);font-size:16px;color:var(--accent);white-space:nowrap;align-self:center}
+  .row .go{font-family:var(--mono);font-size:16px;color:var(--c);white-space:nowrap;align-self:center}
   .row:hover .go{text-decoration:underline}
 
   @media(max-width:880px){
@@ -73,27 +72,27 @@
   </header>
 
   <nav class="list">
-    <a class="row" href="maw-ecosystem.html">
+    <a class="row" href="maw-ecosystem.html" style="--c:#bc8cff">
       <span class="n">1</span>
       <span><p class="kind">ภาพรวม</p><h2>The maw ecosystem</h2><p>สี่โปรเจกต์ (maw-js, maw-rs, channel-relay, claude-relay) ทำงานคนละชั้นอย่างไร พร้อมตารางเทียบ.</p></span>
       <span class="go">เปิด →</span>
     </a>
-    <a class="row" href="setup-and-use.html">
+    <a class="row" href="setup-and-use.html" style="--c:#3fb950">
       <span class="n">2</span>
       <span><p class="kind">คู่มือติดตั้ง</p><h2>Setup and use</h2><p>ติดตั้งและใช้งานสอง relay ร่วมกัน: deploy Worker, install plugin, curl, ask, broadcast.</p></span>
       <span class="go">เปิด →</span>
     </a>
-    <a class="row" href="claude-relay-howto.html">
+    <a class="row" href="claude-relay-howto.html" style="--c:#58a6ff">
       <span class="n">3</span>
       <span><p class="kind">วิธีใช้</p><h2>claude-relay: how to use</h2><p>สั่งให้ session คุยกันเองด้วยภาษาธรรมชาติ มีตัวอย่างบทสนทนาทีละขั้น (ask, reply, broadcast, peers).</p></span>
       <span class="go">เปิด →</span>
     </a>
-    <a class="row" href="claude-relay-code.html">
+    <a class="row" href="claude-relay-code.html" style="--c:#dd6b4d">
       <span class="n">4</span>
       <span><p class="kind">เจาะโค้ด</p><h2>claude-relay: code walkthrough</h2><p>โค้ดจริงทีละไฟล์ ได้แก่ zod protocol, framing, hub routing, tools, detached daemon.</p></span>
       <span class="go">เปิด →</span>
     </a>
-    <a class="row" href="channel-relay-report.html">
+    <a class="row" href="channel-relay-report.html" style="--c:#f0c14b">
       <span class="n">5</span>
       <span><p class="kind">รายงาน</p><h2>channel-relay: report</h2><p>webhook channel: architecture, durable queue, API, จุดแข็งและความเสี่ยง (live, verified).</p></span>
       <span class="go">เปิด →</span>
