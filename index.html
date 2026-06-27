@@ -3,81 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relay & maw — Decks</title>
+<title>Relay and maw decks</title>
 <style>
   :root{
     --bg:#0d1117;
     --surface:#161b22;
     --line:#30363d;
-    --fg:#f0f3f6;        /* high contrast body */
-    --fg2:#b6c2cf;        /* secondary, still AA on dark */
-    --accent:#6cb1ff;     /* one calm accent */
+    --fg:#f0f3f6;
+    --fg2:#b6c2cf;
+    --accent:#6cb1ff;
     --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   body{
     margin:0;min-height:100vh;background:var(--bg);color:var(--fg);
     font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",Roboto,sans-serif;
-    padding:80px 24px 120px;
+    padding:88px 56px 120px;
   }
-  .container{max-width:880px;margin:0 auto}
+  .layout{
+    max-width:1240px;margin:0 auto;
+    display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:88px;align-items:start;
+  }
 
-  /* type scale: 15 · 18 · 22 · 32 · 52  (clear jumps) */
-  .label{font-size:15px;color:var(--fg2);margin:0 0 16px;font-weight:500}
-  h1{font-size:52px;line-height:1.1;letter-spacing:-.02em;margin:0 0 20px;font-weight:700}
-  .lead{font-size:22px;line-height:1.5;color:var(--fg2);margin:0 0 56px;max-width:60ch}
+  /* LEFT rail — sticky intro */
+  .side{position:sticky;top:88px}
+  .label{font-size:15px;color:var(--accent);margin:0 0 20px;font-weight:600;font-family:var(--mono)}
+  h1{font-size:44px;line-height:1.08;letter-spacing:-.02em;margin:0 0 22px;font-weight:700}
+  .lead{font-size:19px;line-height:1.6;color:var(--fg2);margin:0 0 32px}
+  .side .meta{font-family:var(--mono);font-size:14px;color:var(--fg2);line-height:1.9;border-top:1px solid var(--line);padding-top:20px}
+  .side .meta a{color:var(--accent);text-decoration:none}
 
+  /* RIGHT — deck list */
   .list{border-top:1px solid var(--line)}
   .row{
-    display:grid;grid-template-columns:1fr auto;gap:24px;align-items:baseline;
-    padding:28px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;
+    display:grid;grid-template-columns:56px 1fr auto;gap:28px;align-items:baseline;
+    padding:30px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;
   }
   .row:hover{background:var(--surface)}
-  .row h2{font-size:22px;line-height:1.3;margin:0 0 6px;font-weight:650;color:var(--fg)}
-  .row p{font-size:18px;line-height:1.5;margin:0;color:var(--fg2)}
+  .row .n{font-family:var(--mono);font-size:34px;font-weight:600;color:var(--fg2);line-height:1}
+  .row:hover .n{color:var(--accent)}
+  .row .kind{font-family:var(--mono);font-size:13px;color:var(--fg2);margin:0 0 8px;letter-spacing:.04em}
+  .row h2{font-size:24px;line-height:1.25;margin:0 0 8px;font-weight:650;color:var(--fg)}
+  .row p{font-size:17px;line-height:1.55;margin:0;color:var(--fg2);max-width:52ch}
   .row .go{font-family:var(--mono);font-size:16px;color:var(--accent);white-space:nowrap;align-self:center}
   .row:hover .go{text-decoration:underline}
 
-  footer{max-width:880px;margin:64px auto 0;color:var(--fg2);font-family:var(--mono);font-size:15px}
-  footer a{color:var(--accent);text-decoration:none}
-
-  @media(max-width:640px){
-    h1{font-size:38px}.lead{font-size:19px}
-    .row{grid-template-columns:30px 1fr;gap:16px}
+  @media(max-width:880px){
+    body{padding:56px 24px 96px}
+    .layout{grid-template-columns:1fr;gap:48px}
+    .side{position:static}
+    h1{font-size:38px}
+    .row{grid-template-columns:40px 1fr;gap:18px}
+    .row .n{font-size:26px}
     .row .go{display:none}
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <p class="label">Slide decks · ไทย / English</p>
-  <h1>Relay &amp; maw ecosystem</h1>
-  <p class="lead">ชุดสไลด์เรื่อง Claude Code channel plugins (relay) และแพลตฟอร์ม maw. มีตั้งแต่วิธีใช้งาน ไปจนถึงโค้ดและภาพรวมทั้งระบบ. คลิกเพื่อเปิด แล้วใช้ลูกศร ซ้าย ขวา เลื่อนสไลด์.</p>
+<div class="layout">
+  <header class="side">
+    <p class="label">Slide decks · ไทย / English</p>
+    <h1>Relay and maw ecosystem</h1>
+    <p class="lead">ชุดสไลด์เรื่อง Claude Code channel plugins และแพลตฟอร์ม maw. มีตั้งแต่วิธีใช้งาน ไปจนถึงโค้ดและภาพรวมทั้งระบบ.</p>
+    <p class="meta">
+      คลิกหัวข้อเพื่อเปิด<br>
+      ใช้ลูกศร ซ้าย ขวา เลื่อนสไลด์<br>
+      <a href="https://github.com/nazt/relay-decks">github.com/nazt/relay-decks</a>
+    </p>
+  </header>
 
   <nav class="list">
     <a class="row" href="maw-ecosystem.html">
-      <span><h2>The maw ecosystem</h2><p>ภาพรวมสี่โปรเจกต์ (maw-js, maw-rs, channel-relay, claude-relay) ว่าทำงานคนละชั้นอย่างไร พร้อมตารางเทียบ.</p></span>
+      <span class="n">1</span>
+      <span><p class="kind">ภาพรวม</p><h2>The maw ecosystem</h2><p>สี่โปรเจกต์ (maw-js, maw-rs, channel-relay, claude-relay) ทำงานคนละชั้นอย่างไร พร้อมตารางเทียบ.</p></span>
       <span class="go">เปิด →</span>
     </a>
     <a class="row" href="setup-and-use.html">
-      <span><h2>Setup &amp; use</h2><p>วิธีติดตั้งและใช้งานสอง relay ร่วมกัน: deploy Worker, install plugin, curl, ask, broadcast.</p></span>
+      <span class="n">2</span>
+      <span><p class="kind">คู่มือติดตั้ง</p><h2>Setup and use</h2><p>ติดตั้งและใช้งานสอง relay ร่วมกัน: deploy Worker, install plugin, curl, ask, broadcast.</p></span>
       <span class="go">เปิด →</span>
     </a>
     <a class="row" href="claude-relay-howto.html">
-      <span><h2>claude-relay: how to use</h2><p>สั่งให้ session คุยกันเองด้วยภาษาธรรมชาติ มีตัวอย่างบทสนทนาทีละขั้น (ask, reply, broadcast, peers).</p></span>
+      <span class="n">3</span>
+      <span><p class="kind">วิธีใช้</p><h2>claude-relay: how to use</h2><p>สั่งให้ session คุยกันเองด้วยภาษาธรรมชาติ มีตัวอย่างบทสนทนาทีละขั้น (ask, reply, broadcast, peers).</p></span>
       <span class="go">เปิด →</span>
     </a>
     <a class="row" href="claude-relay-code.html">
-      <span><h2>claude-relay: code walkthrough</h2><p>โค้ดจริงทีละไฟล์ ได้แก่ zod protocol, framing, hub routing, tools, detached daemon.</p></span>
+      <span class="n">4</span>
+      <span><p class="kind">เจาะโค้ด</p><h2>claude-relay: code walkthrough</h2><p>โค้ดจริงทีละไฟล์ ได้แก่ zod protocol, framing, hub routing, tools, detached daemon.</p></span>
       <span class="go">เปิด →</span>
     </a>
     <a class="row" href="channel-relay-report.html">
-      <span><h2>channel-relay: report</h2><p>รายงาน webhook channel: architecture, durable queue, API, จุดแข็งและความเสี่ยง (live, verified).</p></span>
+      <span class="n">5</span>
+      <span><p class="kind">รายงาน</p><h2>channel-relay: report</h2><p>webhook channel: architecture, durable queue, API, จุดแข็งและความเสี่ยง (live, verified).</p></span>
       <span class="go">เปิด →</span>
     </a>
   </nav>
-
-  <footer>Generated by Oracle · 2026-06-27 · <a href="https://github.com/nazt/relay-decks">github.com/nazt/relay-decks</a></footer>
 </div>
 </body>
 </html>
