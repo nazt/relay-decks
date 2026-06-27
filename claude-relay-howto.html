@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-relay — How to Use</title>
+<style>
+  :root{
+    --bg:#0b0f14; --fg:#e6edf3; --muted:#8b98a9;
+    --accent:#3fb950; --accent2:#58a6ff; --warn:#d29922; --red:#f85149; --purple:#bc8cff;
+    --card:#161e2b; --line:#22304a; --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 800px at 72% -12%,#1b2a44 0%,var(--bg) 55%);
+       color:var(--fg);
+       font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",Roboto,sans-serif;
+       overflow:hidden}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+         padding:5vh 7vw;animation:fade .35s ease}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(38px,6vw,76px);margin:0 0 .3em;line-height:1.04;letter-spacing:-.02em}
+  h2{font-size:clamp(28px,4.2vw,50px);margin:0 0 .55em;letter-spacing:-.01em}
+  .kicker{font-family:var(--mono);font-size:clamp(15px,1.5vw,19px);text-transform:uppercase;
+          letter-spacing:.18em;margin-bottom:1em;color:var(--accent2)}
+  p,li{color:var(--fg);font-size:clamp(18px,2vw,28px)}
+  .muted{color:var(--muted)}
+  ul{margin:.2em 0;padding-left:1.1em} li{margin:.5em 0}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .card h3{margin:.1em 0 .5em;font-size:clamp(21px,2.1vw,28px)}
+  .tool{font-family:var(--mono);color:var(--accent);font-weight:700}
+  .pill{display:inline-block;font-family:var(--mono);font-size:clamp(14px,1.4vw,18px);color:var(--accent2);
+        background:#0d2136;border:1px solid #1d3b5c;border-radius:999px;padding:4px 13px;margin:4px 5px 4px 0}
+  code{font-family:var(--mono)}
+  /* chat bubbles */
+  .chat{display:flex;flex-direction:column;gap:14px;margin-top:.3em}
+  .bubble{max-width:80%;padding:14px 18px;border-radius:16px;font-size:clamp(16px,1.85vw,25px);line-height:1.45}
+  .you{align-self:flex-start;background:#16263f;border:1px solid #244268;border-bottom-left-radius:5px}
+  .claude{align-self:flex-start;background:#0c1f13;border:1px solid #1d4a2a;border-bottom-left-radius:5px}
+  .peer{align-self:flex-end;background:#1c1430;border:1px solid #3a2a5c;border-bottom-right-radius:5px}
+  .who{font-family:var(--mono);font-size:14px;opacity:.7;display:block;margin-bottom:3px}
+  .arrow{font-family:var(--mono);color:var(--muted);font-size:clamp(15px,1.6vw,20px);margin:.2em 0}
+  .accent{color:var(--accent)} .blue{color:var(--accent2)} .purple{color:var(--purple)} .warn{color:var(--warn)}
+  pre{background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow:auto;
+      font-family:var(--mono);font-size:clamp(14px,1.55vw,20px);line-height:1.55;color:#cdd9e5}
+  pre .c{color:var(--muted)}
+  .foot{position:absolute;bottom:3.2vh;left:7vw;right:7vw;display:flex;justify-content:space-between;
+        align-items:center;color:var(--muted);font-family:var(--mono);font-size:13px}
+  .bar{height:6px;background:#10203a;border-radius:999px;overflow:hidden;width:160px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--purple))}
+  .nav{position:absolute;bottom:2.4vh;right:7vw;display:flex;gap:8px}
+  .nav button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+              padding:7px 14px;cursor:pointer;font-size:15px}
+  .nav button:hover{border-color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="kicker">claude-relay · How to Use</div>
+    <h1>ให้ Claude sessions<br>คุยกันเอง 🗣️</h1>
+    <p class="muted" style="max-width:60ch">เปิดหลาย session คนละโปรเจกต์ แล้ว<span class="accent">สั่งเป็นภาษาธรรมชาติ</span>ให้มันถาม-ตอบกันเอง — ไม่ต้อง copy-paste ข้ามหน้าต่าง</p>
+    <div style="margin-top:1.3em">
+      <span class="pill">relay_ask</span><span class="pill">relay_reply</span>
+      <span class="pill">relay_broadcast</span><span class="pill">relay_peers</span><span class="pill">relay_rename</span>
+    </div>
+  </section>
+
+  <!-- 2 mental model -->
+  <section class="slide">
+    <div class="kicker">แนวคิด · Mental model</div>
+    <h2>คุณแค่ "พูด" Claude เลือก tool เอง</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">คุณไม่ต้องจำ tool</h3>
+        <p class="muted">พิมพ์เป็นภาษาคนปกติ เช่น "ถาม backend ว่า…" → Claude แปลงเป็น <span class="tool">relay_ask</span> ให้เอง</p></div>
+      <div class="card"><h3 class="blue">คำตอบเด้งกลับเอง</h3>
+        <p class="muted">อีก session ตอบมา จะโผล่เป็น <code>&lt;channel source="relay"&gt;</code> turn ระหว่างที่คุณทำงานอยู่</p></div>
+    </div>
+    <p class="arrow" style="margin-top:1em">💡 แต่ละ session มี "ชื่อ" = slug ของโฟลเดอร์ (เช่น <code>backend</code>, <code>frontend</code>, <code>docs</code>)</p>
+  </section>
+
+  <!-- 3 relay_peers -->
+  <section class="slide">
+    <div class="kicker">① ดูใครออนไลน์ · relay_peers</div>
+    <h2>มีใครให้คุยบ้าง?</h2>
+    <div class="chat">
+      <div class="bubble you"><span class="who">คุณพิมพ์</span>"มี session ไหนออนไลน์บ้าง?"</div>
+      <div class="arrow">↓ Claude เรียก <span class="tool">relay_peers</span></div>
+      <div class="bubble claude"><span class="who">Claude ตอบ</span>ตอนนี้เชื่อมอยู่ 3 ตัว: <span class="purple">backend</span>, <span class="purple">frontend</span>, <span class="purple">docs</span></div>
+    </div>
+    <p class="muted" style="margin-top:1em">ใช้ก่อนถามเสมอ ถ้าไม่แน่ใจว่าปลายทางออนไลน์ไหม</p>
+  </section>
+
+  <!-- 4 relay_ask -->
+  <section class="slide">
+    <div class="kicker">② ถามเจาะจง · relay_ask</div>
+    <h2>ถาม session เดียว</h2>
+    <div class="chat">
+      <div class="bubble you"><span class="who">session: frontend (คุณ)</span>"ถาม backend ว่า auth token เปลี่ยน shape ไหม"</div>
+      <div class="arrow">↓ <span class="tool">relay_ask</span>(to:"backend", …) — return ทันที ไม่รอคำตอบ</div>
+      <div class="bubble peer"><span class="who">session: backend เห็น</span>&lt;channel source="relay" from="frontend"&gt; auth token เปลี่ยน shape ไหม</div>
+      <div class="arrow">↓ backend ตอบด้วย relay_reply (อัตโนมัติ)</div>
+      <div class="bubble claude"><span class="who">เด้งกลับมาที่ frontend</span>"backend ตอบ: เพิ่ม field <code>exp</code> แล้ว เป็น JWT v2"</div>
+    </div>
+  </section>
+
+  <!-- 5 relay_reply -->
+  <section class="slide">
+    <div class="kicker">③ ตอบกลับ · relay_reply</div>
+    <h2>ฝั่งที่ถูกถาม ตอบยังไง</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">อัตโนมัติเป็นส่วนใหญ่</h3>
+        <p class="muted">เมื่อ session เห็นคำถามที่มี <code>ask_id</code> มันถูกสอนให้ตอบด้วย <span class="tool">relay_reply(ask_id, text)</span> ก่อนทำงานต่อ</p></div>
+      <div class="card"><h3 class="blue">จับคู่ด้วย ask_id</h3>
+        <p class="muted">ระบบใช้ <code>ask_id</code> โยงคำถาม↔คำตอบ — ส่งกลับถูก session เสมอ แม้ถามพร้อมกันหลายอัน</p></div>
+    </div>
+    <p class="arrow" style="margin-top:1em">คุณไม่ต้องสั่งเอง — แค่บอก "ตอบ frontend ว่า…" ก็ได้ถ้าอยากคุมเอง</p>
+  </section>
+
+  <!-- 6 relay_broadcast -->
+  <section class="slide">
+    <div class="kicker">④ ถามทุกคน · relay_broadcast</div>
+    <h2>กระจายไปทุก session</h2>
+    <div class="chat">
+      <div class="bubble you"><span class="who">คุณพิมพ์</span>"ถามทุกคนว่ากำลังทำอะไรอยู่"</div>
+      <div class="arrow">↓ <span class="tool">relay_broadcast</span> — ส่งหา peer ทุกตัว</div>
+      <div class="bubble peer"><span class="who">backend</span>"กำลังแก้ migration ตาราง users"</div>
+      <div class="bubble peer"><span class="who">frontend</span>"ทำหน้า login UI ใหม่"</div>
+      <div class="bubble peer"><span class="who">docs</span>"อัปเดต API reference"</div>
+    </div>
+    <p class="muted" style="margin-top:.6em">reply ทยอย stream กลับมาทีละตัว</p>
+  </section>
+
+  <!-- 7 relay_rename / identity -->
+  <section class="slide">
+    <div class="kicker">⑤ ชื่อ &amp; ตัวตน · relay_rename</div>
+    <h2>ตั้งชื่อ session</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">ชื่อ default</h3>
+        <p class="muted">= slug ของโฟลเดอร์ เช่น <code>~/Code/backend</code> → <span class="purple">backend</span></p>
+        <p class="muted">ชื่อชน? ระบบเติม <code>-2</code>, <code>-3</code> ให้เอง</p></div>
+      <div class="card"><h3 class="blue">เปลี่ยนเอง</h3>
+        <pre><span class="c"># slash command</span>
+/relay-rename payments-api
+
+<span class="c"># หรือ env ตอนเปิด session</span>
+CLAUDE_RELAY_PRESET_NAME=payments-api</pre></div>
+    </div>
+  </section>
+
+  <!-- 8 real workflow -->
+  <section class="slide">
+    <div class="kicker">ตัวอย่างจริง · Real workflow</div>
+    <h2>เช้าวันทำงาน: standup อัตโนมัติ</h2>
+    <div class="chat">
+      <div class="bubble you"><span class="who">คุณ (session: lead)</span>"ถามทุกคนว่าเมื่อวานทำอะไรเสร็จ แล้ววันนี้จะทำอะไร"</div>
+      <div class="arrow">↓ relay_broadcast → รอ reply</div>
+      <div class="bubble claude"><span class="who">Claude สรุปให้</span>📋 standup: backend เสร็จ auth v2 · frontend เหลือ login validation · docs รอ API freeze</div>
+    </div>
+    <p class="muted" style="margin-top:.8em">ไม่ต้องเปิดทีละหน้าต่างถามเอง — session เดียวคุมทั้งทีมในเครื่อง</p>
+  </section>
+
+  <!-- 9 tips -->
+  <section class="slide">
+    <div class="kicker">เคล็ดลับ · Tips</div>
+    <h2>ใช้ให้ลื่น</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">ทำได้</h3><ul>
+        <li>พูดชื่อ session ตรงๆ ("ถาม <span class="purple">docs</span>…")</li>
+        <li><code>relay_peers</code> ก่อน ถ้าไม่ชัวร์ใครออนไลน์</li>
+        <li>broadcast สำหรับ standup / สำรวจความเห็น</li></ul></div>
+      <div class="card"><h3 class="warn">ระวัง</h3><ul>
+        <li>ทุก session ต้องเปิดด้วย dev-channels flag</li>
+        <li>hub ดับหลัง idle 5 นาที (ปกติ, spawn ใหม่เอง)</li>
+        <li>ask ที่ค้างตอน hub restart = หาย (ไม่ persist)</li>
+        <li>localhost เท่านั้น — ข้ามเครื่องไม่ได้</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 10 recap -->
+  <section class="slide">
+    <div class="kicker">สรุป · Recap</div>
+    <h2>5 tools · พูดเป็นภาษาคน</h2>
+    <div class="grid g2">
+      <div class="card">
+        <p><span class="tool">relay_peers</span> — ใครออนไลน์</p>
+        <p><span class="tool">relay_ask</span> — ถาม session เดียว</p>
+        <p><span class="tool">relay_reply</span> — ตอบ (อัตโนมัติ)</p>
+        <p><span class="tool">relay_broadcast</span> — ถามทุกคน</p>
+        <p><span class="tool">relay_rename</span> — เปลี่ยนชื่อ</p>
+      </div>
+      <div class="card"><h3 class="blue">เปิดใช้</h3>
+        <pre>claude \
+  --dangerously-load-development-channels \
+  plugin:relay@claude-relay</pre>
+        <p class="muted" style="margin-top:.6em">แล้วแค่พิมพ์: "ถาม backend ว่า…" 🎉</p></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>claude-relay · How to Use</span>
+    <span class="bar"><i id="prog" style="width:10%"></i></span>
+    <span id="counter">1 / 10</span>
+  </div>
+  <div class="nav">
+    <button onclick="go(-1)">← ก่อนหน้า</button>
+    <button onclick="go(1)">ถัดไป →</button>
+  </div>
+</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('active',n===i));
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+  }
+  function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));render();}
+  addEventListener('keydown',e=>{
+    if(['ArrowRight',' ','PageDown'].includes(e.key))go(1);
+    else if(['ArrowLeft','PageUp'].includes(e.key))go(-1);
+    else if(e.key==='Home'){i=0;render();}
+    else if(e.key==='End'){i=slides.length-1;render();}
+  });
+  render();
+</script>
+</body>
+</html>

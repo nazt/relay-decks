@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-channel-relay — Presentation</title>
+<style>
+  :root{
+    --bg:#0b0f14; --bg2:#111824; --fg:#e6edf3; --muted:#8b98a9;
+    --accent:#3fb950; --accent2:#58a6ff; --warn:#d29922; --red:#f85149;
+    --card:#161e2b; --line:#22304a; --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 800px at 70% -10%,#16263f 0%,var(--bg) 55%);
+       color:var(--fg);
+       font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",Roboto,sans-serif;
+       overflow:hidden}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+         padding:5vh 7vw;animation:fade .35s ease}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(36px,6vw,72px);margin:0 0 .3em;line-height:1.05;letter-spacing:-.02em}
+  h2{font-size:clamp(28px,4.2vw,48px);margin:0 0 .7em;letter-spacing:-.01em}
+  .kicker{color:var(--accent);font-family:var(--mono);font-size:clamp(15px,1.5vw,19px);text-transform:uppercase;
+          letter-spacing:.18em;margin-bottom:1.2em}
+  p,li{color:var(--fg);font-size:clamp(19px,2.1vw,28px)}
+  .muted{color:var(--muted)}
+  ul{margin:.2em 0;padding-left:1.1em} li{margin:.4em 0}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .card h3{margin:.1em 0 .5em;font-size:clamp(20px,2vw,26px)}
+  .pill{display:inline-block;font-family:var(--mono);font-size:clamp(14px,1.4vw,18px);color:var(--accent2);
+        background:#0d2136;border:1px solid #1d3b5c;border-radius:999px;padding:4px 13px;margin:4px 5px 4px 0}
+  code,pre{font-family:var(--mono)}
+  pre{background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+      overflow:auto;font-size:clamp(14px,1.55vw,19px);line-height:1.55;color:#cdd9e5}
+  .flow{font-family:var(--mono);font-size:clamp(13px,1.6vw,20px);white-space:pre;color:#bcd;
+        background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:24px 26px;overflow:auto}
+  .accent{color:var(--accent)} .blue{color:var(--accent2)} .warn{color:var(--warn)} .red{color:var(--red)}
+  table{border-collapse:collapse;width:100%;font-size:clamp(16px,1.8vw,23px)}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:clamp(14px,1.4vw,17px);text-transform:uppercase;letter-spacing:.08em}
+  td code{color:var(--accent2)}
+  .foot{position:absolute;bottom:3.2vh;left:9vw;right:9vw;display:flex;justify-content:space-between;
+        align-items:center;color:var(--muted);font-family:var(--mono);font-size:12px}
+  .bar{height:6px;background:#10203a;border-radius:999px;overflow:hidden;width:140px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .nav{position:absolute;bottom:2.4vh;right:9vw;display:flex;gap:8px}
+  .nav button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+              padding:6px 12px;cursor:pointer;font-size:14px}
+  .nav button:hover{border-color:var(--accent2)}
+  .tag{font-family:var(--mono);font-size:13px}
+  .badge{font-family:var(--mono);font-size:13px;color:var(--accent);
+        border:1px solid #1d4a2a;background:#0c1f13;border-radius:6px;padding:2px 9px}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="kicker">Claude Code · webhook channel</div>
+    <h1>claude-channel-relay</h1>
+    <p class="muted" style="max-width:64ch">Public webhook ที่ส่งข้อความ HTTP อะไรก็ได้ เข้าไปใน <span class="accent">session ของ Claude Code ที่รันอยู่</span> — แล้ว Claude ตอบกลับออกไปได้ด้วย</p>
+    <div style="margin-top:1.4em">
+      <span class="pill">Cloudflare Worker</span>
+      <span class="pill">Durable Object</span>
+      <span class="pill">SQLite queue</span>
+      <span class="pill">SSE fan-out</span>
+      <span class="pill">stdio MCP plugin</span>
+    </div>
+    <p style="margin-top:1.6em"><span class="badge">LIVE</span> &nbsp;<span class="tag muted">claude-channel-relay.laris.workers.dev · ทดสอบจริง POST /push → 202 {"ok":true,"id":44}</span></p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="kicker">ปัญหา (The problem)</div>
+    <h2>โลกภายนอกเอื้อมไม่ถึง agent ที่รันอยู่</h2>
+    <div class="grid g2" style="margin-top:.4em">
+      <div class="card"><h3 class="red">ก่อนหน้า (Before)</h3>
+        <p class="muted">Claude Code เห็นแค่สิ่งที่เราพิมพ์ใน terminal — webhook, cron, มือถือ, เครื่องอื่น ส่งเข้า live session แบบ async ไม่ได้เลย</p></div>
+      <div class="card"><h3 class="accent">หลังจากนี้ (After)</h3>
+        <p class="muted"><code>curl</code> จากที่ไหนก็ได้ → เด้งเข้ามาเป็น <span class="accent">&lt;channel source="relay"&gt;</span> turn · สองทางผ่าน <code>reply_url</code></p></div>
+    </div>
+    <p style="margin-top:1em" class="muted">~3 source files · ส่งแบบ ordered, durable, at-least-once พร้อม offline buffering &amp; resume</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">สถาปัตยกรรม (Architecture)</div>
+    <h2>Event bus หนึ่งตัวบน edge</h2>
+    <div class="flow">HTTP client อะไรก็ได้ (curl · GitHub webhook · cron · Zapier · มือถือ)
+        │  POST /push   (Authorization: Bearer PUSH_SECRET)
+        ▼
+  <span class="blue">Cloudflare Worker</span>  —  claude-channel-relay.&lt;sub&gt;.workers.dev
+        │  route ไปยัง singleton Durable Object
+        ▼
+  <span class="blue">Durable Object</span> (RelayChannelDO)
+   • SQLite event queue   • SSE fan-out   • sweep ทุก 6h (ลบ &gt;24h)
+        │  Server-Sent Events  (GET /events · Last-Event-ID resume)
+        ▼
+  <span class="accent">Local MCP plugin</span> ("relay", stdio)
+   • SSE client + cursor resume   • tools: reply / log
+        ▼
+  <span class="accent">Claude Code</span>:  &lt;channel source="relay" …&gt;  ──reply──▶ reply_url</div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">แบ่ง 2 ส่วน (Two-part split)</div>
+    <h2>สมอง &amp; ตัวรับ</h2>
+    <table>
+      <tr><th>ส่วน</th><th>อยู่ที่</th><th>Deploy</th><th>หน้าที่</th></tr>
+      <tr><td class="blue">Worker + Durable Object</td><td><code>worker/</code></td><td><code>wrangler deploy</code></td><td>ingest · queue · fan-out · sweep</td></tr>
+      <tr><td class="accent">MCP plugin</td><td><code>server.ts</code></td><td><code>/plugin install</code></td><td>SSE → channel turns + reply/log</td></tr>
+    </table>
+    <p class="muted" style="margin-top:1em">Worker คือสมองที่ durable; plugin คือ SSE consumer บางๆ — redeploy แยกกันได้ทั้งสองฝั่ง</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">ทำงานยังไง (How it works)</div>
+    <h2>Push → persist → deliver → ack → resume</h2>
+    <div class="grid g2">
+      <ul>
+        <li><b>Ingest</b> — <code>POST /push</code>, JSON หรือ raw text</li>
+        <li><b>Auth</b> — constant-time Bearer <code>PUSH_SECRET</code></li>
+        <li><b>Persist</b> — SQLite insert, auto-id, return <code>202 {ok,id}</code></li>
+        <li><b>Fan-out</b> — SSE frame ไปทุก plugin ที่เชื่อมอยู่</li>
+      </ul>
+      <ul>
+        <li><b>Deliver</b> — plugin emit <code>notifications/claude/channel</code></li>
+        <li><b>Ack</b> — <code>POST /ack</code> → <code>DELETE WHERE id ≤ N</code></li>
+        <li><b>Resume</b> — <code>Last-Event-ID</code> replay event ที่ตกหล่น</li>
+        <li><b>Reply</b> — POST ไป <code>reply_url</code>, ไม่งั้นลง <code>outbox.log</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">ข้อรับประกัน (Guarantees)</div>
+    <h2>Design invariants</h2>
+    <div class="grid g3">
+      <div class="card"><h3 class="accent">Ordering</h3><p class="muted">AUTOINCREMENT id + ORDER BY id ASC</p></div>
+      <div class="card"><h3 class="accent">Durability</h3><p class="muted">insert ก่อน return 202; DO replicated storage</p></div>
+      <div class="card"><h3 class="accent">At-least-once</h3><p class="muted">cursor replay; ACK หาย → ส่งซ้ำ</p></div>
+      <div class="card"><h3 class="accent">Idempotent ACK</h3><p class="muted">DELETE WHERE id ≤ N ทำซ้ำได้</p></div>
+      <div class="card"><h3 class="accent">Backpressure-safe</h3><p class="muted">fire-and-forget; writer ที่ตายถูก drop</p></div>
+      <div class="card"><h3 class="accent">Bounded storage</h3><p class="muted">ACK trim + sweep 6h/24h</p></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="kicker">API surface</div>
+    <h2>4 endpoints · 2 tools</h2>
+    <div class="grid g2">
+      <div>
+        <table>
+          <tr><th>HTTP</th><th>Path</th><th>Auth</th></tr>
+          <tr><td>POST</td><td><code>/push</code></td><td>Bearer</td></tr>
+          <tr><td>GET</td><td><code>/events</code></td><td>Bearer</td></tr>
+          <tr><td>POST</td><td><code>/ack</code></td><td>Bearer</td></tr>
+          <tr><td>GET</td><td><code>/health</code></td><td>—</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>MCP tools</h3>
+        <p><code class="blue">reply</code> — {text, reply_url?} → POST reply_url, ไม่งั้น outbox.log</p>
+        <p><code class="blue">log</code> — {event, data?} → JSONL พร้อม timestamp</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="kicker">ลองเลย (Try it)</div>
+    <h2>Deploy &amp; test</h2>
+    <pre># Worker (ทำครั้งเดียว)
+cd worker &amp;&amp; wrangler secret put PUSH_SECRET &amp;&amp; wrangler deploy
+
+# Plugin (ต่อเครื่อง)
+/plugin marketplace add laris-co/claude-channel-relay
+/plugin install relay@claude-channel-relay
+/relay:configure https://claude-channel-relay.&lt;sub&gt;.workers.dev &lt;SECRET&gt;
+
+# ยิงข้อความจากที่ไหนก็ได้
+curl -X POST https://claude-channel-relay.&lt;sub&gt;.workers.dev/push \
+  -H "Authorization: Bearer &lt;SECRET&gt;" -H "Content-Type: application/json" \
+  -d '{"content":"hello from curl","meta":{"user":"nat"}}'
+#  → 202 {"ok":true,"id":44}   ✓ ทดสอบจริงแล้ว</pre>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="kicker">ประเมินผล (Assessment)</div>
+    <h2>จุดแข็ง &amp; จุดที่ขาด</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">จุดแข็ง (Strengths)</h3><ul>
+        <li>surface เล็ก อ่านง่าย (3 files)</li>
+        <li>durable &amp; resumable — รอด crash, redeploy, offline</li>
+        <li>edge-native; ไม่มี server ต้องดูแล</li>
+        <li>สองทางผ่าน reply_url</li></ul></div>
+      <div class="card"><h3 class="warn">ความเสี่ยง (Risks / gaps)</h3><ul>
+        <li class="red">ไม่มี automated tests — มีแค่ manual curl</li>
+        <li>single DO namespace (ไม่ shard)</li>
+        <li>ไม่มี sender allowlist (secret เป็น gate เดียว)</li>
+        <li>outbox.log ไม่มีขอบเขต</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="kicker">ข้อเสนอแนะ · สถานะ</div>
+    <h2>ก้าวต่อไป (Next steps)</h2>
+    <div class="grid g2">
+      <ul>
+        <li><b>เพิ่ม test suite</b> — Miniflare/Vitest สำหรับ DO + loop-verification script</li>
+        <li><b>จำกัด outbox.log</b> — rotate / size-limit</li>
+        <li><b>allowlist (optional)</b> — per-sender keys สำหรับ deploy ที่แชร์</li>
+        <li><b>Metrics</b> — queue depth &amp; delivery lag ผ่าน CF observability</li>
+      </ul>
+      <div class="card">
+        <h3 class="accent">สถานะ (Status)</h3>
+        <p>✅ Deploy แล้ว &amp; live</p>
+        <p>✅ ทดสอบ loop ผ่านใน session นี้ (<code>id:44</code>)</p>
+        <p>✅ 8 /learn docs + report ครบ</p>
+        <p class="muted tag" style="margin-top:1em">เราทำสำเร็จแล้ว 🎉</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>claude-channel-relay · laris-co</span>
+    <span class="bar"><i id="prog" style="width:10%"></i></span>
+    <span id="counter">1 / 10</span>
+  </div>
+  <div class="nav">
+    <button onclick="go(-1)">← ก่อนหน้า</button>
+    <button onclick="go(1)">ถัดไป →</button>
+  </div>
+</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('active',n===i));
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+  }
+  function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));render();}
+  addEventListener('keydown',e=>{
+    if(['ArrowRight',' ','PageDown'].includes(e.key))go(1);
+    else if(['ArrowLeft','PageUp'].includes(e.key))go(-1);
+    else if(e.key==='Home'){i=0;render();}
+    else if(e.key==='End'){i=slides.length-1;render();}
+  });
+  render();
+</script>
+</body>
+</html>

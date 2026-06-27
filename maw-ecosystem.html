@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The maw Ecosystem</title>
+<style>
+  :root{
+    --bg:#0a0e13; --fg:#e8eef5; --muted:#8b98a9;
+    --js:#f0c14b; --rs:#dd6b4d; --chan:#3fb950; --relay:#58a6ff; --purple:#bc8cff;
+    --card:#151d29; --line:#22304a;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 820px at 72% -12%,#16263f 0%,var(--bg) 55%);
+       color:var(--fg);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",Roboto,sans-serif;
+       overflow:hidden}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+         padding:5vh 7vw;animation:fade .35s ease}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(40px,6.4vw,82px);margin:0 0 .25em;line-height:1.02;letter-spacing:-.02em}
+  h2{font-size:clamp(28px,4.2vw,50px);margin:0 0 .55em;letter-spacing:-.01em}
+  .kicker{font-family:var(--mono);font-size:clamp(15px,1.5vw,19px);text-transform:uppercase;
+          letter-spacing:.18em;margin-bottom:1em;color:var(--chan)}
+  p,li{font-size:clamp(18px,2vw,27px)}
+  .muted{color:var(--muted)}
+  ul{margin:.2em 0;padding-left:1.1em}li{margin:.45em 0}
+  .grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+  .card h3{margin:.1em 0 .4em;font-size:clamp(20px,2.1vw,28px)}
+  .tagline{font-size:clamp(16px,1.7vw,22px)}
+  .pill{display:inline-block;font-family:var(--mono);font-size:clamp(13px,1.35vw,17px);
+        border-radius:999px;padding:4px 12px;margin:3px 4px 3px 0;border:1px solid #2a3a55;color:#cbd6e4;background:#0d1828}
+  .flow{font-family:var(--mono);font-size:clamp(13px,1.55vw,21px);white-space:pre;color:#bcd;
+        background:#06090f;border:1px solid var(--line);border-radius:14px;padding:24px 26px;overflow:auto;
+        box-shadow:0 12px 40px rgba(0,0,0,.4)}
+  table{border-collapse:collapse;width:100%;font-size:clamp(15px,1.65vw,22px)}
+  th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:clamp(13px,1.3vw,16px);text-transform:uppercase;letter-spacing:.07em}
+  .js{color:var(--js)}.rs{color:var(--rs)}.chan{color:var(--chan)}.relay{color:var(--relay)}.purple{color:var(--purple)}
+  .badge{font-family:var(--mono);font-size:clamp(12px,1.2vw,15px);padding:2px 9px;border-radius:6px;border:1px solid}
+  .b-js{color:var(--js);border-color:#5a4d1f;background:#211c0c}
+  .b-rs{color:var(--rs);border-color:#5a2c1f;background:#21100c}
+  .b-chan{color:var(--chan);border-color:#1d4a2a;background:#0c1f13}
+  .b-relay{color:var(--relay);border-color:#1d3b5c;background:#0d2136}
+  .foot{position:absolute;bottom:3vh;left:7vw;right:7vw;display:flex;justify-content:space-between;
+        align-items:center;color:var(--muted);font-family:var(--mono);font-size:12px}
+  .bar{height:6px;background:#10203a;border-radius:999px;overflow:hidden;width:160px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--js),var(--relay))}
+  .nav{position:absolute;bottom:2.2vh;right:7vw;display:flex;gap:8px}
+  .nav button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:15px}
+  .nav button:hover{border-color:var(--relay)}
+  .tag{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 TITLE -->
+  <section class="slide active">
+    <div class="kicker">Ecosystem Overview · ไทย-English</div>
+    <h1>The <span class="purple">maw</span> Ecosystem 🐋</h1>
+    <p class="muted" style="max-width:64ch">วงออเคสตรา + ตาข่ายเมช สำหรับรัน AI agents หลายตัวข้ามเครื่อง — กับ channel plugins ที่เป็น "สายไฟ" เชื่อมเข้าหา session</p>
+    <div style="margin-top:1.2em">
+      <span class="badge b-js">maw-js</span>
+      <span class="badge b-rs" style="margin-left:6px">maw-rs</span>
+      <span class="badge b-chan" style="margin-left:6px">claude-channel-relay</span>
+      <span class="badge b-relay" style="margin-left:6px">claude-relay</span>
+    </div>
+  </section>
+
+  <!-- 2 BIG PICTURE -->
+  <section class="slide">
+    <div class="kicker">ภาพรวม · The map</div>
+    <h2>4 โปรเจกต์ ทำงานคนละชั้น</h2>
+    <div class="flow"><span class="js">maw-js</span>  (TypeScript · Bun)        ── platform เต็ม: CLI + UI + API + ทุก transport + plugins
+   │
+   │  port "pure core" (deterministic) →
+   ▼
+<span class="rs">maw-rs</span>  (Rust · 21 crates)         ── fixture-locked parity · 99.85% cov · Phase 2: + transports
+
+   ── channel plugins (Claude Code) ──────────────────────────────
+<span class="chan">claude-channel-relay</span>  ── webhook ภายนอก → 1 session   (Cloudflare, durable)
+<span class="relay">claude-relay</span>          ── session ↔ session         (local Unix-socket hub)</div>
+    <p class="muted" style="margin-top:.7em">maw = "ทั้งวง" · relays = "เส้นสายเดียว"</p>
+  </section>
+
+  <!-- 3 maw-js -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--js)">① แพลตฟอร์ม · maw-js</div>
+    <h2 class="js">วงออเคสตรา 🎻</h2>
+    <p class="tagline muted">"wake agents, talk across machines, see the mesh" · 363 ไฟล์ · 43k LOC · 164 tests · Bun · BUSL-1.1</p>
+    <div class="grid g2" style="margin-top:.5em">
+      <div class="card"><h3 class="js">ทำอะไร</h3><ul>
+        <li><code>maw wake neo</code> — ปลุก oracle ใน tmux</li>
+        <li><code>maw hey neo "..."</code> — คุยกับมัน</li>
+        <li><code>maw serve</code> + <code>maw ui</code> — API + mesh UI</li></ul></div>
+      <div class="card"><h3 class="js">มีอะไร</h3><ul>
+        <li>CLI + Web UI + API server + SDK</li>
+        <li>plugin system (manifest/registry/tiers)</li>
+        <li>federation auth + consent trust store</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 4 maw-js transports -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--js)">① maw-js · transports</div>
+    <h2>พูดได้หลาย transport</h2>
+    <div class="grid g4">
+      <div class="card"><h3 class="js">tmux</h3><p class="muted">local panes/windows</p></div>
+      <div class="card"><h3 class="js">hub / http</h3><p class="muted">federation ข้ามเครื่อง</p></div>
+      <div class="card"><h3 class="js">zenoh</h3><p class="muted">pub/sub mesh</p></div>
+      <div class="card"><h3 class="js">mdns</h3><p class="muted">LAN discovery</p></div>
+      <div class="card"><h3 class="js">lora 📡</h3><p class="muted">off-grid radio</p></div>
+      <div class="card"><h3 class="js">scout</h3><p class="muted">peer pairing</p></div>
+      <div class="card"><h3 class="js">mqtt</h3><p class="muted">pub/sub broker</p></div>
+      <div class="card"><h3 class="js">nanoclaw</h3><p class="muted">bridge</p></div>
+    </div>
+    <p class="muted" style="margin-top:.8em">นี่คือเหตุผลที่ relay แค่ตัวเดียว = "หนึ่งในนี้"</p>
+  </section>
+
+  <!-- 5 maw-rs -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--rs)">② Rust core · maw-rs</div>
+    <h2 class="rs">หัวใจที่เขียนใหม่เป็น Rust 🦀</h2>
+    <p class="tagline muted">Rust port ของ maw-js "portable core" · 21 crates · ~60k LOC · 834 tests · 99.85% cov</p>
+    <div class="grid g2" style="margin-top:.5em">
+      <div class="card"><h3 class="rs">ปรัชญา</h3><ul>
+        <li><b>fixture-locked parity</b>: copy JSON fixtures จาก maw-js แล้วต้องผ่านใน Rust ก่อน</li>
+        <li>pure / side-effect-free crates ก่อน → transport ทีหลัง</li>
+        <li><code>unsafe_code = forbid</code> · clippy pedantic</li></ul></div>
+      <div class="card"><h3 class="rs">crates หลัก</h3>
+        <p><span class="pill">matcher</span><span class="pill">routing</span><span class="pill">transport</span><span class="pill">hub</span><span class="pill">peer</span><span class="pill">tmux</span><span class="pill">identity</span><span class="pill">auth</span><span class="pill">policy</span><span class="pill">cli</span></p>
+        <p class="muted">Phase 2 จะเพิ่ม transport จริง: tmux / HTTP / Zenoh</p></div>
+    </div>
+  </section>
+
+  <!-- 6 channel-relay -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--chan)">③ Channel plugin · claude-channel-relay</div>
+    <h2 class="chan">webhook ภายนอก → session</h2>
+    <div class="flow"><span class="g" style="color:var(--chan)">curl</span> / GitHub / cron / มือถือ
+   │  POST /push (Bearer)
+   ▼
+Cloudflare <span class="chan">Worker + Durable Object</span>   (SQLite queue · SSE · durable)
+   ▼
+Claude Code session  →  &lt;channel source="relay"&gt;</div>
+    <div class="grid g2" style="margin-top:.7em">
+      <div class="card"><h3 class="chan">เด่น</h3><p class="muted">durable queue · replay · auth (Bearer) · เข้าจากภายนอกได้</p></div>
+      <div class="card"><h3 class="warn" style="color:var(--rs)">ขาด</h3><p class="muted">ไม่มี test · single DO · ไม่มี allowlist</p></div>
+    </div>
+  </section>
+
+  <!-- 7 claude-relay -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--relay)">④ Channel plugin · claude-relay</div>
+    <h2 class="relay">session ↔ session (local mesh)</h2>
+    <div class="flow">Session A ─┐
+Session B ─┼─►  <span class="relay">Unix socket</span>  ─►  hub daemon (detached, idle-exit 5m)
+Session C ─┘                              │
+                          relay_ask / reply / broadcast / peers</div>
+    <div class="grid g2" style="margin-top:.7em">
+      <div class="card"><h3 class="relay">เด่น</h3><p class="muted">ask/reply/broadcast · zod protocol · 18 tests + CI · type-safe</p></div>
+      <div class="card"><h3 class="warn" style="color:var(--rs)">ขาด</h3><p class="muted">localhost เท่านั้น · ไม่ durable (ask ค้างหายถ้า hub ตาย)</p></div>
+    </div>
+  </section>
+
+  <!-- 8 SPECTRUM -->
+  <section class="slide">
+    <div class="kicker" style="color:var(--purple)">สเปกตรัม · One wire → whole mesh</div>
+    <h2>จากสายเดียว สู่ทั้งตาข่าย</h2>
+    <div class="flow"><span class="relay">claude-relay</span>          local sessions ↔ each other            (1 wire, in-machine)
+<span class="chan">claude-channel-relay</span>  external webhook → 1 session           (1 wire, from internet)
+        ▲
+        │  เป็น "หนึ่ง transport" ของ...
+        ▼
+<span class="js">maw-js</span>                tmux · hub · http · zenoh · mdns · lora  (ทั้ง mesh, หลาย transport)
+<span class="rs">maw-rs</span>                ↑ Rust core ของชั้นนั้น (fixture-locked)</div>
+  </section>
+
+  <!-- 9 COMPARISON -->
+  <section class="slide">
+    <div class="kicker">เทียบ · Side by side</div>
+    <h2>ตารางรวม</h2>
+    <table>
+      <tr><th>มิติ</th><th class="js">maw-js</th><th class="rs">maw-rs</th><th class="chan">channel-relay</th><th class="relay">claude-relay</th></tr>
+      <tr><td>ภาษา</td><td>TS / Bun</td><td>Rust</td><td>TS / Bun</td><td>TS / Bun</td></tr>
+      <tr><td>ขอบเขต</td><td>platform เต็ม</td><td>core port</td><td>1 channel</td><td>1 channel</td></tr>
+      <tr><td>Transport</td><td>หลายแบบ (เมช)</td><td>(port) tmux/http/zenoh</td><td>HTTP+SSE</td><td>Unix socket</td></tr>
+      <tr><td>เครือข่าย</td><td>ข้ามเครื่อง</td><td>—</td><td>internet</td><td>localhost</td></tr>
+      <tr><td>Tests</td><td>164</td><td>834 (99.85%)</td><td>❌ 0</td><td>18</td></tr>
+      <tr><td>License</td><td>BUSL-1.1</td><td>BUSL-1.1</td><td>MIT</td><td>—</td></tr>
+    </table>
+  </section>
+
+  <!-- 10 RECAP -->
+  <section class="slide">
+    <div class="kicker">สรุป · Recap</div>
+    <h2>จำ 4 บรรทัดนี้</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="js">maw-js</h3><p class="muted">วงออเคสตรา + เมช — platform เต็ม หลาย transport</p></div>
+      <div class="card"><h3 class="rs">maw-rs</h3><p class="muted">หัวใจ maw-js เขียนใหม่เป็น Rust — correctness-first</p></div>
+      <div class="card"><h3 class="chan">channel-relay</h3><p class="muted">สายไฟจาก "ภายนอก" → เข้า session (durable, cloud)</p></div>
+      <div class="card"><h3 class="relay">claude-relay</h3><p class="muted">สายไฟให้ "session คุยกันเอง" (local, typed)</p></div>
+    </div>
+    <p class="muted" style="margin-top:1em">🐋 maw = ทั้งวง · 🔌 relays = เส้นสาย · 🦀 maw-rs = หัวใจที่แข็งแรงขึ้น · 👑 channel-boss = รวมร่าง?</p>
+  </section>
+
+  <div class="foot">
+    <span>The maw Ecosystem</span>
+    <span class="bar"><i id="prog" style="width:10%"></i></span>
+    <span id="counter">1 / 10</span>
+  </div>
+  <div class="nav">
+    <button onclick="go(-1)">← ก่อนหน้า</button>
+    <button onclick="go(1)">ถัดไป →</button>
+  </div>
+</div>
+<script>
+  const slides=[...document.querySelectorAll(".slide")];
+  let i=0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle("active",n===i));
+    document.getElementById("counter").textContent=(i+1)+" / "+slides.length;
+    document.getElementById("prog").style.width=((i+1)/slides.length*100)+"%";
+  }
+  function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));render();}
+  addEventListener("keydown",e=>{
+    if(["ArrowRight"," ","PageDown"].includes(e.key))go(1);
+    else if(["ArrowLeft","PageUp"].includes(e.key))go(-1);
+    else if(e.key==="Home"){i=0;render();}
+    else if(e.key==="End"){i=slides.length-1;render();}
+  });
+  render();
+</script>
+</body>
+</html>

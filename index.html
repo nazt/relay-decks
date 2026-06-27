@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay & maw — Decks</title>
+<style>
+  :root{
+    --bg:#0a0e13; --fg:#e8eef5; --muted:#8b98a9;
+    --js:#f0c14b; --rs:#dd6b4d; --chan:#3fb950; --relay:#58a6ff; --purple:#bc8cff;
+    --card:#151d29; --line:#22304a;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(1200px 820px at 75% -10%,#16263f 0%,var(--bg) 55%);
+       color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",Roboto,sans-serif;
+       padding:7vh 6vw 12vh}
+  header{max-width:1080px;margin:0 auto 3.5vh}
+  .kicker{font-family:var(--mono);font-size:15px;text-transform:uppercase;letter-spacing:.18em;color:var(--purple);margin-bottom:.6em}
+  h1{font-size:clamp(34px,5.4vw,62px);margin:0 0 .25em;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:clamp(16px,1.9vw,22px);max-width:74ch}
+  .wrap{max-width:1080px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  table{border-collapse:collapse;width:100%;font-size:clamp(15px,1.6vw,20px)}
+  thead th{text-align:left;padding:16px 20px;color:var(--muted);font-family:var(--mono);font-size:13px;
+           text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);background:#0e1622}
+  tbody tr{border-bottom:1px solid var(--line);transition:background .12s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:#0e1826}
+  td{padding:18px 20px;vertical-align:middle}
+  td.num{font-family:var(--mono);color:var(--muted);width:48px;text-align:center;font-size:16px}
+  a.title{text-decoration:none;font-weight:650;font-size:clamp(17px,1.9vw,23px);display:inline-flex;align-items:center;gap:9px}
+  a.title:hover{text-decoration:underline}
+  .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .d-eco{background:var(--purple)} .d-setup{background:var(--chan)} .d-howto{background:var(--relay)}
+  .d-code{background:var(--rs)} .d-report{background:var(--js)}
+  td.kind{font-family:var(--mono);font-size:14px;color:var(--muted);white-space:nowrap}
+  td.desc{color:#c4cfdc;font-size:clamp(14px,1.55vw,18px)}
+  .open{font-family:var(--mono);font-size:14px;color:var(--relay);text-decoration:none;white-space:nowrap}
+  .open:hover{text-decoration:underline}
+  footer{max-width:1080px;margin:4vh auto 0;color:var(--muted);font-family:var(--mono);font-size:13px}
+  @media(max-width:680px){ td.kind,thead th.kind{display:none} td.desc{display:none} thead th.desc{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Slide decks · ไทย-English</div>
+  <h1>Relay &amp; <span style="color:var(--purple)">maw</span> Ecosystem 🐋</h1>
+  <p class="sub">ชุดสไลด์เรื่อง Claude Code channel plugins (relay) และแพลตฟอร์ม maw — ตั้งแต่วิธีใช้ ไปจนถึงโค้ดและภาพรวมทั้งระบบ. คลิกชื่อเพื่อเปิด (ใช้ ← → เลื่อนสไลด์)</p>
+</header>
+
+<div class="wrap">
+<table>
+  <thead>
+    <tr><th class="num">#</th><th>Deck</th><th class="kind">Type</th><th class="desc">รายละเอียด</th><th></th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="num">1</td>
+      <td><a class="title" style="color:var(--purple)" href="maw-ecosystem.html"><span class="dot d-eco"></span>The maw Ecosystem ⭐</a></td>
+      <td class="kind">overview · 10</td>
+      <td class="desc">ภาพรวม 4 โปรเจกต์ (maw-js · maw-rs · channel-relay · claude-relay) ทำงานคนละชั้น + ตารางเทียบ</td>
+      <td><a class="open" href="maw-ecosystem.html">เปิด →</a></td>
+    </tr>
+    <tr>
+      <td class="num">2</td>
+      <td><a class="title" style="color:var(--chan)" href="setup-and-use.html"><span class="dot d-setup"></span>Setup &amp; Use</a></td>
+      <td class="kind">guide · 10</td>
+      <td class="desc">วิธีติดตั้ง + ใช้งาน 2 relay ร่วมกัน — deploy Worker, install plugin, curl, ask/broadcast</td>
+      <td><a class="open" href="setup-and-use.html">เปิด →</a></td>
+    </tr>
+    <tr>
+      <td class="num">3</td>
+      <td><a class="title" style="color:var(--relay)" href="claude-relay-howto.html"><span class="dot d-howto"></span>claude-relay · How to Use</a></td>
+      <td class="kind">how-to · 10</td>
+      <td class="desc">สั่ง session คุยกันเองด้วยภาษาธรรมชาติ — chat-flow ทีละขั้น (ask / reply / broadcast / peers)</td>
+      <td><a class="open" href="claude-relay-howto.html">เปิด →</a></td>
+    </tr>
+    <tr>
+      <td class="num">4</td>
+      <td><a class="title" style="color:var(--rs)" href="claude-relay-code.html"><span class="dot d-code"></span>claude-relay · Code Walkthrough</a></td>
+      <td class="kind">deep dev · 10</td>
+      <td class="desc">โค้ดจริงทีละไฟล์ — zod protocol, framing, hub routing, tools, detached daemon (monospace)</td>
+      <td><a class="open" href="claude-relay-code.html">เปิด →</a></td>
+    </tr>
+    <tr>
+      <td class="num">5</td>
+      <td><a class="title" style="color:var(--js)" href="channel-relay-report.html"><span class="dot d-report"></span>channel-relay · Report</a></td>
+      <td class="kind">report · 10</td>
+      <td class="desc">รายงาน webhook channel: architecture, durable queue, API, จุดแข็ง/ความเสี่ยง (live &amp; verified)</td>
+      <td><a class="open" href="channel-relay-report.html">เปิด →</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<footer>Generated by Oracle · /learn + /dig · 2026-06-27 — static decks, ← → to navigate.</footer>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup & Use — channel-relay + claude-relay</title>
+<style>
+  :root{
+    --bg:#0b0f14; --fg:#e6edf3; --muted:#8b98a9;
+    --accent:#3fb950; --accent2:#58a6ff; --warn:#d29922; --red:#f85149; --purple:#bc8cff;
+    --card:#161e2b; --line:#22304a; --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 800px at 70% -10%,#16263f 0%,var(--bg) 55%);
+       color:var(--fg);
+       font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Sukhumvit Set","Noto Sans Thai",Roboto,sans-serif;
+       overflow:hidden}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+         padding:5vh 7vw;animation:fade .35s ease}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(36px,6vw,72px);margin:0 0 .3em;line-height:1.05;letter-spacing:-.02em}
+  h2{font-size:clamp(28px,4.2vw,48px);margin:0 0 .6em;letter-spacing:-.01em}
+  .kicker{font-family:var(--mono);font-size:clamp(15px,1.5vw,19px);text-transform:uppercase;
+          letter-spacing:.18em;margin-bottom:1em}
+  .k-green{color:var(--accent)} .k-blue{color:var(--accent2)} .k-purple{color:var(--purple)}
+  p,li{color:var(--fg);font-size:clamp(18px,2vw,27px)}
+  .muted{color:var(--muted)}
+  ul{margin:.2em 0;padding-left:1.1em} li{margin:.45em 0}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .card h3{margin:.1em 0 .5em;font-size:clamp(20px,2vw,27px)}
+  .pill{display:inline-block;font-family:var(--mono);font-size:clamp(14px,1.4vw,18px);color:var(--accent2);
+        background:#0d2136;border:1px solid #1d3b5c;border-radius:999px;padding:4px 13px;margin:4px 5px 4px 0}
+  code{font-family:var(--mono)}
+  pre{background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+      overflow:auto;font-family:var(--mono);font-size:clamp(14px,1.6vw,20px);line-height:1.6;color:#cdd9e5}
+  pre .c{color:var(--muted)} pre .g{color:var(--accent)} pre .b{color:var(--accent2)}
+  .step{display:flex;gap:16px;align-items:flex-start;margin:.5em 0}
+  .num{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:#0d2136;border:1px solid #1d3b5c;
+       color:var(--accent2);font-family:var(--mono);font-weight:700;display:grid;place-items:center;
+       font-size:20px}
+  .accent{color:var(--accent)} .blue{color:var(--accent2)} .warn{color:var(--warn)} .red{color:var(--red)} .purple{color:var(--purple)}
+  .foot{position:absolute;bottom:3.2vh;left:7vw;right:7vw;display:flex;justify-content:space-between;
+        align-items:center;color:var(--muted);font-family:var(--mono);font-size:13px}
+  .bar{height:6px;background:#10203a;border-radius:999px;overflow:hidden;width:160px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .nav{position:absolute;bottom:2.4vh;right:7vw;display:flex;gap:8px}
+  .nav button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+              padding:7px 14px;cursor:pointer;font-size:15px}
+  .nav button:hover{border-color:var(--accent2)}
+  .tag{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 TITLE -->
+  <section class="slide active">
+    <div class="kicker k-green">Setup &amp; Use Guide · ไทย-English</div>
+    <h1>วิธีติดตั้ง &amp; ใช้งาน<br>Relay Channels</h1>
+    <p class="muted" style="max-width:62ch">คู่มือลงมือทำ 2 ตัวที่ใช้ร่วมกัน — <span class="accent">claude-channel-relay</span> (webhook จากภายนอก) + <span class="blue">claude-relay</span> (session คุยกันเอง)</p>
+    <div style="margin-top:1.3em">
+      <span class="pill">Cloudflare Worker</span>
+      <span class="pill">MCP plugin</span>
+      <span class="pill">curl</span>
+      <span class="pill">hub daemon</span>
+    </div>
+  </section>
+
+  <!-- 2 PREREQ -->
+  <section class="slide">
+    <div class="kicker k-green">เตรียมตัว · Prerequisites</div>
+    <h2>ต้องมีอะไรบ้าง</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">ทั่วไป (ทั้งคู่)</h3><ul>
+        <li><b>Claude Code</b> เวอร์ชันรองรับ <code>channels</code></li>
+        <li><b>Bun</b> runtime ติดตั้งแล้ว</li>
+        <li>เข้าใจ <code>/plugin</code> commands</li></ul></div>
+      <div class="card"><h3 class="blue">เฉพาะ channel-relay</h3><ul>
+        <li><b>Cloudflare account</b> + <code>wrangler</code> login</li>
+        <li>ตั้ง <code>PUSH_SECRET</code> (สตริงสุ่ม)</li>
+        <li>เครื่องที่ <code>curl</code> ได้ (โทรศัพท์/CI ก็ได้)</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 3 channel-relay SETUP -->
+  <section class="slide">
+    <div class="kicker k-green">ส่วนที่ 1 · channel-relay (webhook ภายนอก)</div>
+    <h2>ตั้งค่า Worker (ทำครั้งเดียว)</h2>
+    <div class="step"><div class="num">1</div><div><b>เพิ่ม marketplace + ติดตั้ง plugin</b>
+      <pre><span class="c"># จากใน Claude Code session</span>
+/plugin marketplace add laris-co/claude-channel-relay
+/plugin install relay@claude-channel-relay
+/reload-plugins</pre></div></div>
+    <div class="step"><div class="num">2</div><div><b>Deploy Worker ขึ้น Cloudflare</b>
+      <pre>cd worker
+<span class="g">wrangler</span> secret put PUSH_SECRET   <span class="c"># วางสตริงลับ</span>
+<span class="g">wrangler</span> deploy                  <span class="c"># → https://...workers.dev</span></pre></div></div>
+  </section>
+
+  <!-- 4 channel-relay CONFIGURE -->
+  <section class="slide">
+    <div class="kicker k-green">ส่วนที่ 1 · channel-relay</div>
+    <h2>เชื่อม plugin กับ Worker</h2>
+    <div class="step"><div class="num">3</div><div><b>configure URL + secret</b>
+      <pre>/relay:configure https://claude-channel-relay.&lt;sub&gt;.workers.dev <span class="b">&lt;PUSH_SECRET&gt;</span></pre></div></div>
+    <div class="step"><div class="num">4</div><div><b>เปิด session ด้วย channel capability</b>
+      <pre>claude --channels plugin:relay@claude-channel-relay</pre></div></div>
+    <p class="muted" style="margin-top:.6em">✅ ตอนนี้ session พร้อมรับ webhook จากโลกภายนอกแล้ว</p>
+  </section>
+
+  <!-- 5 channel-relay USE -->
+  <section class="slide">
+    <div class="kicker k-green">ส่วนที่ 1 · วิธีใช้ (How to use)</div>
+    <h2>ยิงข้อความเข้า session</h2>
+    <pre><span class="c"># ข้อความธรรมดา (JSON)</span>
+curl -X POST https://claude-channel-relay.&lt;sub&gt;.workers.dev/push \
+  -H "Authorization: Bearer <span class="b">&lt;SECRET&gt;</span>" -H "Content-Type: application/json" \
+  -d '{"content":"สรุป PR ล่าสุดให้หน่อย","meta":{"user":"nat"}}'
+
+<span class="c"># อยากให้ Claude ตอบกลับออกมา → ใส่ reply_url</span>
+  -d '{"content":"...","meta":{"reply_url":"https://your.app/reply"}}'
+
+<span class="c"># raw text ก็ได้</span>
+  -d 'ping จากมือถือ'</pre>
+    <p class="muted">→ เด้งเข้า session เป็น <span class="accent">&lt;channel source="relay"&gt;</span> · ตอบกลับด้วย tool <code>reply</code></p>
+  </section>
+
+  <!-- 6 claude-relay SETUP -->
+  <section class="slide">
+    <div class="kicker k-blue">ส่วนที่ 2 · claude-relay (session คุยกันเอง)</div>
+    <h2>ตั้งค่า (localhost ล้วน)</h2>
+    <div class="step"><div class="num">1</div><div><b>เพิ่ม marketplace + ติดตั้ง</b>
+      <pre>/plugin marketplace add innestic/claude-relay
+/plugin install relay@claude-relay</pre></div></div>
+    <div class="step"><div class="num">2</div><div><b>เปิดแต่ละ session ด้วย dev-channels flag</b>
+      <pre>claude --dangerously-load-development-channels plugin:relay@claude-relay</pre>
+      <p class="muted" style="margin:.3em 0 0">เปิดหลาย session คนละโฟลเดอร์ — hub daemon spawn เองอัตโนมัติ · ชื่อ peer = slug ของโฟลเดอร์</p></div></div>
+  </section>
+
+  <!-- 7 claude-relay USE -->
+  <section class="slide">
+    <div class="kicker k-blue">ส่วนที่ 2 · วิธีใช้ (How to use)</div>
+    <h2>สั่งเป็นภาษาธรรมชาติ</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="blue">ถามอีก session</h3>
+        <p class="tag muted">"ถาม backend session ว่า auth token เปลี่ยน shape ไหม"</p>
+        <p class="muted">→ <code>relay_ask</code> · คำตอบเด้งกลับมาเป็น channel turn</p></div>
+      <div class="card"><h3 class="blue">ถามทุก session</h3>
+        <p class="tag muted">"ถามทุกคนว่ากำลังทำอะไรอยู่"</p>
+        <p class="muted">→ <code>relay_broadcast</code> · reply stream กลับมา</p></div>
+      <div class="card"><h3 class="blue">ดูใครออนไลน์</h3>
+        <p class="muted"><code>relay_peers</code> → list peers ที่เชื่อมอยู่</p></div>
+      <div class="card"><h3 class="blue">เปลี่ยนชื่อ</h3>
+        <p class="muted"><code>/relay-rename</code> หรือ env <code>CLAUDE_RELAY_PRESET_NAME</code></p></div>
+    </div>
+  </section>
+
+  <!-- 8 COMBO -->
+  <section class="slide">
+    <div class="kicker k-purple">ใช้คู่กัน · The Combo</div>
+    <h2>webhook ภายนอก → กระจายในเครื่อง</h2>
+    <pre><span class="g">curl</span> (มือถือ/CI/cron)
+   │  POST /push
+   ▼
+<span class="b">channel-relay</span>  ──►  Session A   <span class="c"># รับ webhook จากภายนอก</span>
+                          │  "relay_broadcast: มีงานด่วนเข้า"
+                          ▼
+                  <span class="purple">claude-relay</span> hub
+                   ├──► Session B (backend)
+                   ├──► Session C (frontend)
+                   └──► Session D (docs)</pre>
+    <p class="muted">โลกภายนอกเข้าทาง <span class="accent">channel-relay</span> → session แรกใช้ <span class="purple">claude-relay</span> กระจายต่อทั้งทีมในเครื่อง</p>
+  </section>
+
+  <!-- 9 TROUBLESHOOT -->
+  <section class="slide">
+    <div class="kicker k-warn" style="color:var(--warn)">แก้ปัญหา · Tips</div>
+    <h2>เช็คก่อนถ้าไม่เวิร์ก</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">channel-relay</h3><ul>
+        <li><code>GET /health</code> → ต้องได้ <code>{"ok":true}</code></li>
+        <li>401 = <code>PUSH_SECRET</code> ไม่ตรง</li>
+        <li>ส่งแล้วเงียบ? เช็คว่า session เปิดด้วย <code>--channels</code></li>
+        <li>reply ไม่ถึง? เช็ค <code>reply_url</code> / <code>outbox.log</code></li></ul></div>
+      <div class="card"><h3 class="blue">claude-relay</h3><ul>
+        <li>peer ไม่เจอ? เช็คว่าทุก session เปิดด้วย dev-channels flag</li>
+        <li>hub ดับหลัง idle 5 นาที — ปกติ, spawn ใหม่เอง</li>
+        <li>ชื่อชน → ระบบเติม <code>-2</code>,<code>-3</code> ให้</li>
+        <li>logs: <code>$CLAUDE_PLUGIN_DATA/logs/</code></li></ul></div>
+    </div>
+  </section>
+
+  <!-- 10 RECAP -->
+  <section class="slide">
+    <div class="kicker k-green">สรุป · Recap</div>
+    <h2>3 บรรทัดที่ต้องจำ</h2>
+    <div class="grid g2">
+      <div class="card"><h3 class="accent">channel-relay</h3>
+        <pre>/plugin install relay@claude-channel-relay
+wrangler deploy
+curl -X POST .../push -H "Authorization: Bearer ..."</pre></div>
+      <div class="card"><h3 class="blue">claude-relay</h3>
+        <pre>/plugin install relay@claude-relay
+claude --dangerously-load-development-channels \
+  plugin:relay@claude-relay
+"ถาม backend session ว่า..."</pre></div>
+    </div>
+    <p class="muted" style="margin-top:1em">✅ ภายนอก → channel-relay · ✅ ในเครื่อง → claude-relay · 🎉 รวมกัน = channel boss</p>
+  </section>
+
+  <div class="foot">
+    <span>Setup &amp; Use · relay channels</span>
+    <span class="bar"><i id="prog" style="width:10%"></i></span>
+    <span id="counter">1 / 10</span>
+  </div>
+  <div class="nav">
+    <button onclick="go(-1)">← ก่อนหน้า</button>
+    <button onclick="go(1)">ถัดไป →</button>
+  </div>
+</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('active',n===i));
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+  }
+  function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));render();}
+  addEventListener('keydown',e=>{
+    if(['ArrowRight',' ','PageDown'].includes(e.key))go(1);
+    else if(['ArrowLeft','PageUp'].includes(e.key))go(-1);
+    else if(e.key==='Home'){i=0;render();}
+    else if(e.key==='End'){i=slides.length-1;render();}
+  });
+  render();
+</script>
+</body>
+</html>
